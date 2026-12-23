@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>太虚仙途 · 豪华水墨修仙增量</title>
+  <style>
+    :root {
+      --bg-ink: #05080d;
+      --bg-deep: #090f18;
+      --panel-bg: rgba(12, 19, 30, 0.84);
+      --panel-elevated: rgba(18, 28, 43, 0.9);
+      --gold-bright: #f7dfa0;
+      --gold: #d4af37;
+      --gold-dim: #8c6d23;
+      --gold-border: rgba(212, 175, 55, 0.28);
+      --gold-border-strong: rgba(247, 223, 160, 0.55);
+      --jade: #2dd4bf;
+      --jade-dim: #0f766e;
+      --crimson: #e11d48;
+      --purple: #c084fc;
+      --text-main: #f1ede4;
+      --text-sub: #9aa5b4;
+      --text-muted: #64748b;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Inter", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-ink);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212, 175, 55, 0.11) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 90%, rgba(45, 212, 191, 0.08) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 15% 80%, rgba(192, 132, 252, 0.06) 0%, transparent 55%);
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Tribulation Flash Overlay */
+    .lightning-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(247, 223, 160, 0.85), rgba(192, 132, 252, 0.35), transparent 75%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.45s ease-out;
+    }
+
+    .lightning-flash.active {
+      opacity: 1;
+      transition: opacity 0.06s ease-in;
+    }
+
+    /* Main App Container */
+    .app-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Luxury Top HUD */
+    .hud-card {
+      background: linear-gradient(160deg, rgba(16, 24, 38, 0.92), rgba(8, 13, 22, 0.94));
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(247, 223, 160, 0.14);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      opacity: 0.55;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .seal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(225, 29, 72, 0.75);
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.45), rgba(88, 12, 34, 0.6));
+      color: #fecdd3;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.28);
+      flex-shrink: 0;
+    }
+
+    .realm-info {
+      min-width: 0;
+    }
+
+    .realm-name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #fff6d6, #d4af37);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .realm-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .buff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      color: var(--jade);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--gold-border);
+      background: rgba(15, 23, 36, 0.8);
+      color: var(--gold-bright);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--gold-border-strong);
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .mini-btn.off {
+      color: var(--text-muted);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
+    /* Resource Strip */
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .res-box {
+      background: rgba(6, 10, 17, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .res-label {
+      font-size: 10px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .res-rate {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--jade);
+    }
+
+    .res-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .res-val.qi { color: var(--jade); }
+    .res-val.stone { color: var(--gold-bright); }
+    .res-val.dao { color: var(--purple); }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--panel-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 5px;
+      backdrop-filter: blur(10px);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 9px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.06));
+      border-color: var(--gold-border-strong);
+      color: var(--gold-bright);
+      box-shadow: 0 2px 12px rgba(212, 175, 55, 0.16);
+    }
+
+    .tab-dot {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
+      display: none;
+    }
+
+    .tab-dot.show {
+      display: block;
+    }
+
+    /* Views */
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Generic */
+    .lux-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* Chamber Split on Desktop */
+    .chamber-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 760px) {
+      .chamber-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    /* Meditation Array */
+    .meditation-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .array-btn {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease;
+    }
+
+    .array-btn:active {
+      transform: scale(0.95);
+    }
+
+    .array-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .ring-outer {
+      transform-origin: 100px 100px;
+      animation: spinCW 28s linear infinite;
+    }
+
+    .ring-inner {
+      transform-origin: 100px 100px;
+      animation: spinCCW 18s linear infinite;
+    }
+
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .array-core {
+      position: relative;
+      z-index: 2;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(45, 212, 191, 0.35), rgba(11, 23, 36, 0.92) 70%);
+      border: 1.5px solid var(--gold);
+      box-shadow:
+        0 0 28px rgba(45, 212, 191, 0.28),
+        inset 0 0 22px rgba(212, 175, 55, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .array-core-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gold-bright);
+      text-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+    }
+
+    .array-core-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--jade);
+    }
+
+    .combo-hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-family: var(--font-mono);
+      height: 16px;
+    }
+
+    .combo-hint strong {
+      color: var(--gold-bright);
+    }
+
+    /* Floating click text */
+    .float-num {
+      position: fixed;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--jade);
+      text-shadow: 0 0 10px rgba(45, 212, 191, 0.7);
+      z-index: 50;
+      animation: floatUp 0.85s ease-out forwards;
+    }
+
+    .float-num.crit {
+      color: var(--gold-bright);
+      font-size: 17px;
+      text-shadow: 0 0 14px rgba(212, 175, 55, 0.85);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(1.1); }
+    }
+
+    /* Progress & Breakthrough */
+    .progress-wrap {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--text-sub);
+    }
+
+    .progress-meta span:last-child {
+      font-family: var(--font-mono);
+      color: var(--gold-bright);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(5, 8, 14, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f766e, #2dd4bf, #f7dfa0);
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.55);
+      transition: width 0.2s ease;
+    }
+
+    .breakthrough-btn {
+      width: 100%;
+      margin-top: 12px;
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 36, 0.65);
+      color: var(--text-muted);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: not-allowed;
+      transition: all 0.22s ease;
+    }
+
+    .breakthrough-btn.ready {
+      cursor: pointer;
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(225, 29, 72, 0.22));
+      color: #fffbeb;
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
+      animation: glowPulse 2s infinite ease-in-out;
+    }
+
+    .breakthrough-btn.ready:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(212, 175, 55, 0.55);
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(212, 175, 55, 0.3); }
+      50% { box-shadow: 0 0 30px rgba(247, 223, 160, 0.6); }
+    }
+
+    /* Encounter Banner */
+    .encounter-box {
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.28), rgba(15, 23, 42, 0.9));
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.18);
+    }
+
+    .encounter-box.show {
+      display: flex;
+    }
+
+    .encounter-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      color: #e9d5ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .encounter-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .encounter-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Chronicle Log */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(6, 10, 17, 0.55);
+      border-left: 2px solid var(--gold-dim);
+      color: #cbd5e1;
+    }
+
+    .log-item.gold { border-left-color: var(--gold-bright); color: #fef3c7; }
+    .log-item.jade { border-left-color: var(--jade); color: #ccfbf1; }
+    .log-item.purple { border-left-color: var(--purple); color: #f3e8ff; }
+    .log-item.crimson { border-left-color: var(--crimson); color: #ffe4e6; }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    /* Upgrade / Item Lists */
+    .bulk-bar {
+      display: inline-flex;
+      background: rgba(6, 10, 17, 0.8);
+      border: 1px solid var(--gold-border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .bulk-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .bulk-btn.active {
+      background: rgba(212, 175, 55, 0.22);
+      color: var(--gold-bright);
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .item-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .upgrade-card {
+      background: rgba(7, 12, 20, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.18s ease;
+    }
+
+    .upgrade-card.affordable {
+      border-color: rgba(212, 175, 55, 0.48);
+    }
+
+    .upgrade-card.owned-relic {
+      border-color: rgba(45, 212, 191, 0.45);
+      background: linear-gradient(150deg, rgba(15, 36, 40, 0.55), rgba(7, 12, 20, 0.82));
+    }
+
+    .up-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .up-name {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .up-lv {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .up-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .up-effect {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--jade);
+    }
+
+    .buy-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 36, 0.7);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: not-allowed;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .buy-btn.can-buy {
+      cursor: pointer;
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.08));
+      color: var(--gold-bright);
+    }
+
+    .buy-btn.can-buy:hover {
+      background: rgba(212, 175, 55, 0.32);
+    }
+
+    .buy-btn.done {
+      border-color: rgba(45, 212, 191, 0.35);
+      background: rgba(45, 212, 191, 0.1);
+      color: var(--jade);
+      justify-content: center;
+      cursor: default;
+    }
+
+    /* Ascension Panel */
+    .ascend-hero {
+      text-align: center;
+      padding: 14px 10px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 0%, rgba(192, 132, 252, 0.16), rgba(6, 10, 17, 0.8));
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      margin-bottom: 12px;
+    }
+
+    .ascend-num {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--purple);
+      text-shadow: 0 0 18px rgba(192, 132, 252, 0.45);
+      margin: 6px 0;
+    }
+
+    .save-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .save-input {
+      width: 100%;
+      margin-top: 8px;
+      background: rgba(5, 8, 14, 0.9);
+      border: 1px solid var(--gold-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    /* Toast & Modal */
+    .toast-box {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(12, 19, 30, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 12, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #0d1522;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      border-color: rgba(225, 29, 72, 0.65);
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.16);
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.28);
+    }
+
+    @media (max-width: 440px) {
+      .realm-name { font-size: 16px; }
+      .res-val { font-size: 14px; }
+      .array-btn { width: 186px; height: 186px; }
+      .array-core { width: 94px; height: 94px; }
+      .array-core-title { font-size: 18px; }
+      .tab-btn { font-size: 13px; padding: 8px 2px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="lightning-flash" id="lightningFlash" aria-hidden="true"></div>
+  <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
+
+  <!-- Confirmation / Offline Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">提示</h2>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <main class="app-wrap">
+    <!-- Top HUD -->
+    <header class="hud-card">
+      <div class="hud-top">
+        <div class="title-group">
+          <div class="seal-badge" id="sealChar">仙</div>
+          <div class="realm-info">
+            <div class="realm-name" id="realmName">练气期 · 初期</div>
+            <div class="realm-meta">
+              <span id="daoBonusText">天道增幅 ×1.00</span>
+              <span class="buff-pill" id="buffPill" style="display:none;">悟道 ×2 · 0s</span>
+            </div>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button type="button" class="mini-btn" id="soundBtn">琴音:开</button>
+          <button type="button" class="mini-btn" id="quickSaveBtn">存念</button>
+        </div>
+      </div>
+
+      <div class="res-grid">
+        <div class="res-box">
+          <div class="res-label">
+            <span>天地灵气</span>
+            <span class="res-rate" id="qiRateText">+0/s</span>
+          </div>
+          <div class="res-val qi" id="qiVal">0</div>
+        </div>
+        <div class="res-box">
+          <div class="res-label">
+            <span>极品灵石</span>
+            <span class="res-rate" id="stoneRateText">+0/s</span>
+          </div>
+          <div class="res-val stone" id="stoneVal">0</div>
+        </div>
+        <div class="res-box">
+          <div class="res-label">
+            <span>天道功德</span>
+            <span class="res-rate" id="ascendCountText">第1世</span>
+          </div>
+          <div class="res-val dao" id="daoVal">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav class="nav-tabs" aria-label="功能导航">
+      <button type="button" class="tab-btn active" data-tab="chamber">修炼洞府</button>
+      <button type="button" class="tab-btn" data-tab="techniques">功法灵脉<span class="tab-dot" id="dotTech"></span></button>
+      <button type="button" class="tab-btn" data-tab="alchemy">炼丹法宝<span class="tab-dot" id="dotAlch"></span></button>
+      <button type="button" class="tab-btn" data-tab="ascend">飞升天道<span class="tab-dot" id="dotAsc"></span></button>
+    </nav>
+
+    <!-- Tab 1: Cultivation Chamber -->
+    <section class="view-panel active" id="view-chamber">
+      <!-- Dynamic Random Encounter -->
+      <div class="encounter-box" id="encounterBox">
+        <div class="encounter-title">
+          <span id="encTitle">秘境奇遇</span>
+          <span style="font-size:11px;color:#c084fc;font-family:var(--font-mono);" id="encTimer">30s</span>
+        </div>
+        <p class="encounter-desc" id="encDesc"></p>
+        <div class="encounter-actions">
+          <button type="button" class="mini-btn" id="encBtnA"></button>
+          <button type="button" class="mini-btn" id="encBtnB"></button>
+        </div>
+      </div>
+
+      <div class="chamber-grid">
+        <!-- Meditation Array Card -->
+        <div class="lux-card meditation-stage">
+          <button type="button" class="array-btn" id="meditateBtn" aria-label="点击吐纳引气">
+            <svg class="array-svg" viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f7dfa0" />
+                  <stop offset="50%" stop-color="#d4af37" />
+                  <stop offset="100%" stop-color="#8c6d23" />
+                </linearGradient>
+              </defs>
+              <!-- Outer Celestial Ring -->
+              <g class="ring-outer">
+                <circle cx="100" cy="100" r="92" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="6 4" opacity="0.7" />
+                <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(45,212,191,0.35)" stroke-width="1" />
+                <polygon points="100,12 176,56 176,144 100,188 24,144 24,56" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.48" />
+                <circle cx="100" cy="12" r="3" fill="#f7dfa0" />
+                <circle cx="176" cy="56" r="2.5" fill="#2dd4bf" />
+                <circle cx="176" cy="144" r="3" fill="#f7dfa0" />
+                <circle cx="100" cy="188" r="2.5" fill="#2dd4bf" />
+                <circle cx="24" cy="144" r="3" fill="#f7dfa0" />
+                <circle cx="24" cy="56" r="2.5" fill="#2dd4bf" />
+              </g>
+              <!-- Inner Bagua Ring -->
+              <g class="ring-inner">
+                <circle cx="100" cy="100" r="68" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="14 6" opacity="0.6" />
+                <polygon points="100,32 159,134 41,134" fill="none" stroke="rgba(212,175,55,0.4)" stroke-width="1" />
+                <polygon points="100,168 159,66 41,66" fill="none" stroke="rgba(45,212,191,0.35)" stroke-width="1" />
+              </g>
+            </svg>
+            <div class="array-core">
+              <span class="array-core-title">吐纳</span>
+              <span class="array-core-sub" id="clickPowerText">+1 灵气</span>
+            </div>
+          </button>
+
+          <div class="combo-hint" id="comboHint">轻触聚灵法阵引气入体 · 连击触发灵潮</div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="nextRealmLabel">距离 练气期 · 中期</span>
+              <span id="progressPctText">0.0%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="progressBar"></div>
+            </div>
+            <button type="button" class="breakthrough-btn" id="breakthroughBtn">修为积蓄中 (0 / 100)</button>
+          </div>
+        </div>
+
+        <!-- Chronicle Log Card -->
+        <div class="lux-card">
+          <div class="section-head">
+            <h2 class="section-title">仙途纪事</h2>
+            <span class="section-sub" id="tribChanceText">渡劫成功率 100%</span>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Techniques & Spirit Veins -->
+    <section class="view-panel" id="view-techniques">
+      <div class="lux-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">无上功法与聚灵阵</h2>
+            <div class="section-sub">消耗灵气参悟功法，提升吐纳与挂机修为</div>
+          </div>
+          <div class="bulk-bar" role="group" aria-label="批量参悟数量">
+            <button type="button" class="bulk-btn active" data-bulk="1">×1</button>
+            <button type="button" class="bulk-btn" data-bulk="10">×10</button>
+            <button type="button" class="bulk-btn" data-bulk="max">最大</button>
+          </div>
+        </div>
+        <div class="item-grid" id="techGrid"></div>
+      </div>
+
+      <div class="lux-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">灵脉矿场</h2>
+            <div class="section-sub">开辟灵脉自动开采极品灵石，用于炼丹与铸造法宝</div>
+          </div>
+        </div>
+        <div class="item-grid" id="veinGrid"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Alchemy & Artifacts -->
+    <section class="view-panel" id="view-alchemy">
+      <div class="lux-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">九转丹炉</h2>
+            <div class="section-sub">消耗灵石炼制仙丹，助益瞬时突破与渡劫</div>
+          </div>
+          <span class="section-sub" id="pillShieldText">当前护劫丹加成: +0%</span>
+        </div>
+        <div class="item-grid" id="pillGrid"></div>
+      </div>
+
+      <div class="lux-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">本命先天法宝</h2>
+            <div class="section-sub">祭炼后永久生效，跨世轮回亦不消散</div>
+          </div>
+        </div>
+        <div class="item-grid" id="relicGrid"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Ascension & Save -->
+    <section class="view-panel" id="view-ascend">
+      <div class="lux-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">轮回飞升 · 证道天穹</h2>
+            <div class="section-sub">达到金丹期即可兵解重修，换取永恒天道功德</div>
+          </div>
+        </div>
+        <div class="ascend-hero">
+          <div style="font-size:12px;color:#cbd5e1;">本次飞升可获天道功德</div>
+          <div class="ascend-num" id="pendingDaoText">+0</div>
+          <div style="font-size:12px;color:#9aa5b4;margin-bottom:12px;" id="ascendReqText">
+            每点天道功德永久提供 +50% 灵气与灵石产出（保留已祭炼的先天法宝）
+          </div>
+          <button type="button" class="breakthrough-btn" id="ascendBtn">需达到 金丹期·初期 方可飞升</button>
+        </div>
+
+        <div class="section-head" style="margin-top:14px;">
+          <h2 class="section-title">仙界法则（功德加护）</h2>
+          <span class="section-sub">永久生效</span>
+        </div>
+        <div class="item-grid" id="perkGrid"></div>
+      </div>
+
+      <div class="lux-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">玉简存档管理</h2>
+            <div class="section-sub">每 5 秒自动存念，支持跨设备导入导出与离线挂机收益</div>
+          </div>
+        </div>
+        <div class="save-row">
+          <button type="button" class="mini-btn" id="exportBtn">导出玉简码</button>
+          <button type="button" class="mini-btn" id="importBtn">导入玉简码</button>
+          <button type="button" class="mini-btn btn-danger" id="resetBtn">散功重来</button>
+        </div>
+        <textarea class="save-input" id="saveTextarea" placeholder="点击「导出玉简码」生成备份，或粘贴玉简码后点击「导入玉简码」恢复进度..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. Static Game Data & Balance Tables
+      // ==========================================
+      const SAVE_KEY = 'taixu_xiantu_save_v1';
+
+      const MAJOR_REALMS = [
+        { name: '练气期', seal: '气', baseReq: 100, mult: 1 },
+        { name: '筑基期', seal: '基', baseReq: 1800, mult: 2.2 },
+        { name: '金丹期', seal: '丹', baseReq: 24000, mult: 5 },
+        { name: '元婴期', seal: '婴', baseReq: 320000, mult: 12 },
+        { name: '化神期', seal: '神', baseReq: 4.5e6, mult: 30 },
+        { name: '炼虚期', seal: '虚', baseReq: 6.5e7, mult: 75 },
+        { name: '合体期', seal: '合', baseReq: 9.5e8, mult: 190 },
+        { name: '大乘期', seal: '乘', baseReq: 1.4e10, mult: 480 },
+        { name: '渡劫期', seal: '劫', baseReq: 2.2e11, mult: 1200 },
+        { name: '飞升真仙', seal: '仙', baseReq: 3.8e12, mult: 3200 }
+      ];
+      const SUB_STAGES = ['初期', '中期', '后期', '圆满'];
+
+      const TECHNIQUES = [
+        { id: 't1', name: '引气归元诀', desc: '基础吐纳心法，强化每次点击引气。', baseCost: 15, growth: 1.24, qiPerSec: 0.6, clickAdd: 1.2, unlockMajor: 0 },
+        { id: 't2', name: '聚灵八卦阵', desc: '在洞府铭刻聚灵阵纹，源源不断吸纳天地灵气。', baseCost: 90, growth: 1.26, qiPerSec: 4.5, clickAdd: 1.5, unlockMajor: 0 },
+        { id: 't3', name: '青莲剑诀', desc: '以剑养气，吐纳间剑意流转，灵气倍增。', baseCost: 680, growth: 1.28, qiPerSec: 28, clickAdd: 12, unlockMajor: 1 },
+        { id: 't4', name: '周天星斗大阵', desc: '引九天星辰之力入体，日夜不息。', baseCost: 7500, growth: 1.3, qiPerSec: 210, clickAdd: 65, unlockMajor: 2 },
+        { id: 't5', name: '混沌太虚经', desc: '上古秘传心法，纳混沌之气化为己用。', baseCost: 95000, growth: 1.32, qiPerSec: 1850, clickAdd: 480, unlockMajor: 3 },
+        { id: 't6', name: '大罗天道真解', desc: '参悟天地至理，一念之间星河倒转。', baseCost: 1.5e6, growth: 1.34, qiPerSec: 18000, clickAdd: 4200, unlockMajor: 4 }
+      ];
+
+      const VEINS = [
+        { id: 'v1', name: '灵泉眼', desc: '洞府后山发现的小型灵石矿脉。', baseCost: 60, growth: 1.3, stonePerSec: 0.4, unlockMajor: 0 },
+        { id: 'v2', name: '玄玉矿洞', desc: '遣傀儡昼夜采掘上品灵石。', baseCost: 1200, growth: 1.32, stonePerSec: 3.5, unlockMajor: 1 },
+        { id: 'v3', name: '龙脉聚宝盆', desc: '镇压地脉气运，凝聚极品灵石。', baseCost: 22000, growth: 1.34, stonePerSec: 32, unlockMajor: 2 },
+        { id: 'v4', name: '仙界晶源塔', desc: '跨界汲取仙晶本源，富可敌国。', baseCost: 450000, growth: 1.36, stonePerSec: 320, unlockMajor: 4 }
+      ];
+
+      const PILLS = [
+        { id: 'p_burst', name: '九转聚气丹', desc: '服下后立刻获得相当于 60 秒挂机灵气（保底 +120）。', baseStone: 25, scale: 1.35 },
+        { id: 'p_buff', name: '紫霄悟道丹', desc: '60 秒内所有灵气获取翻倍（×2），可叠加延长时间。', baseStone: 45, scale: 1.4 },
+        { id: 'p_shield', name: '玄元护劫丹', desc: '下次大境界渡劫成功率永久 +20%（最高 100%）。', baseStone: 80, scale: 1.5 }
+      ];
+
+      const RELICS = [
+        { id: 'r1', name: '青莲古剑', desc: '点击吐纳收益永久 ×2.5。', costStone: 120, bonusText: '吐纳收益 ×2.5' },
+        { id: 'r2', name: '八卦聚灵镜', desc: '自动挂机灵气产出永久 ×2.0。', costStone: 420, bonusText: '挂机灵气 ×2.0' },
+        { id: 'r3', name: '九龙神火罩', desc: '渡劫基础成功率永久 +15%。', costStone: 1500, bonusText: '渡劫成功率 +15%' },
+        { id: 'r4', name: '昆仑岁月镜', desc: '灵石产出永久 ×2.2，且离线收益提升至 100%。', costStone: 5800, bonusText: '灵石 ×2.2 · 满额离线' },
+        { id: 'r5', name: '山河社稷图', desc: '所有灵气与灵石产出额外 ×2.5。', costStone: 26000, bonusText: '全产出 ×2.5' },
+        { id: 'r6', name: '混沌东皇钟', desc: '吐纳有 20% 概率触发「天道暴击」（5 倍灵气）。', costStone: 120000, bonusText: '20% 5倍暴击' }
+      ];
+
+      const PERKS = [
+        { id: 'k1', name: '先天道体', desc: '每级永久提升 +40% 灵气获取。', baseDao: 1, maxLv: 10 },
+        { id: 'k2', name: '点石成金', desc: '每级永久提升 +50% 灵石产出。', baseDao: 1, maxLv: 10 },
+        { id: 'k3', name: '天佑气运', desc: '每级永久提升 +10% 渡劫基础成功率并缩短奇遇冷却。', baseDao: 2, maxLv: 5 },
+        { id: 'k4', name: '神念通玄', desc: '每级使点击吐纳附带 +2% 当前每秒灵气。', baseDao: 2, maxLv: 8 }
+      ];
+
+      const ENCOUNTERS = [
+        {
+          title: '古修洞府遗迹',
+          desc: '你在云海深处探得一座上古修士遗留的石府，阵法已现裂痕。',
+          optA: { label: '强行破阵夺宝', action: 'qi_big' },
+          optB: { label: '细心搜寻灵石', action: 'stone_big' }
+        },
+        {
+          title: '紫气东来 · 仙人讲道',
+          desc: '天边祥云汇聚，隐约有大能论道之音传入识海。',
+          optA: { label: '盘膝顿悟 (悟道45秒)', action: 'buff_45' },
+          optB: { label: '接引灵雨入体', action: 'qi_big' }
+        },
+        {
+          title: '云游丹师坊市',
+          desc: '偶遇神秘丹师摆摊，愿以天机结缘，赠你一桩机缘。',
+          optA: { label: '求取护劫灵符 (+15%渡劫)', action: 'shield_15' },
+          optB: { label: '换取极品灵石袋', action: 'stone_big' }
+        }
+      ];
+
+      // ==========================================
+      // 2. Game State
+      // ==========================================
+      function createDefaultState() {
+        return {
+          qi: 0,
+          totalQiRun: 0,
+          stone: 0,
+          daoMerit: 0,
+          ascensions: 0,
+          realmIndex: 0, // 0 .. 39+
+          techLv: { t1: 0, t2: 0, t3: 0, t4: 0, t5: 0, t6: 0 },
+          veinLv: { v1: 0, v2: 0, v3: 0, v4: 0 },
+          pillBought: { p_burst: 0, p_buff: 0, p_shield: 0 },
+          relics: {},
+          perks: { k1: 0, k2: 0, k3: 0, k4: 0 },
+          buffEndMs: 0,
+          shieldBonus: 0, // extra % for next major tribulation
+          failPityBonus: 0,
+          soundOn: true,
+          lastSaveMs: Date.now(),
+          logs: []
+        };
+      }
+
+      let state = createDefaultState();
+      let bulkMode = '1';
+      let currentTab = 'chamber';
+      let comboCount = 0;
+      let lastClickMs = 0;
+      let activeEncounter = null;
+      let encounterEndMs = 0;
+      let nextEncounterMs = Date.now() + 28000;
+
+      // ==========================================
+      // 3. Number Formatting & Helpers
+      // ==========================================
+      function fmt(n) {
+        if (!Number.isFinite(n) || n < 0) return '0';
+        if (n < 1000) return n < 10 && n % 1 !== 0 ? n.toFixed(1) : String(Math.floor(n));
+        const units = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'];
+        const tier = Math.min(units.length - 1, Math.floor(Math.log10(n) / 3));
+        const scaled = n / Math.pow(1000, tier);
+        return (scaled >= 100 ? scaled.toFixed(0) : scaled >= 10 ? scaled.toFixed(1) : scaled.toFixed(2)) + units[tier];
+      }
+
+      function getRealmInfo(idx) {
+        const majorIdx = Math.min(MAJOR_REALMS.length - 1, Math.floor(idx / 4));
+        const subIdx = idx % 4;
+        const extraTier = idx >= MAJOR_REALMS.length * 4 ? idx - MAJOR_REALMS.length * 4 + 1 : 0;
+        const major = MAJOR_REALMS[majorIdx];
+        const title = extraTier > 0
+          ? '飞升真仙 · 第' + (extraTier + 4) + '重'
+          : major.name + ' · ' + SUB_STAGES[subIdx];
+        const req = extraTier > 0
+          ? major.baseReq * Math.pow(2.4, 3 + extraTier)
+          : Math.floor(major.baseReq * Math.pow(2.25, subIdx));
+        const isMajorBreak = (subIdx === 3);
+        return {
+          majorIdx: majorIdx,
+          subIdx: subIdx,
+          title: title,
+          seal: major.seal,
+          mult: major.mult * (1 + subIdx * 0.25) * (extraTier > 0 ? Math.pow(1.4, extraTier) : 1),
+          req: req,
+          isMajorBreak: isMajorBreak
+        };
+      }
+
+      function getNextRealmTitle() {
+        return getRealmInfo(state.realmIndex + 1).title;
+      }
+
+      function getGlobalQiMult() {
+        const realm = getRealmInfo(state.realmIndex);
+        let mult = realm.mult;
+        mult *= 1 + state.daoMerit * 0.5;
+        mult *= 1 + (state.perks.k1 || 0) * 0.4;
+        if (state.relics.r5) mult *= 2.5;
+        if (Date.now() < state.buffEndMs) mult *= 2;
+        return mult;
+      }
+
+      function getQiPerSec() {
+        let base = 0;
+        for (let i = 0; i < TECHNIQUES.length; i++) {
+          const t = TECHNIQUES[i];
+          base += (state.techLv[t.id] || 0) * t.qiPerSec;
+        }
+        let mult = getGlobalQiMult();
+        if (state.relics.r2) mult *= 2.0;
+        return base * mult;
+      }
+
+      function getClickPower() {
+        let base = 1;
+        for (let i = 0; i < TECHNIQUES.length; i++) {
+          const t = TECHNIQUES[i];
+          base += (state.techLv[t.id] || 0) * t.clickAdd;
+        }
+        let mult = getGlobalQiMult();
+        if (state.relics.r1) mult *= 2.5;
+        const comboMult = 1 + Math.min(comboCount, 20) * 0.03;
+        const perkEcho = (state.perks.k4 || 0) * 0.02 * getQiPerSec();
+        return base * mult * comboMult + perkEcho;
+      }
+
+      function getStonePerSec() {
+        let base = 0;
+        for (let i = 0; i < VEINS.length; i++) {
+          const v = VEINS[i];
+          base += (state.veinLv[v.id] || 0) * v.stonePerSec;
+        }
+        let mult = 1 + state.daoMerit * 0.5;
+        mult *= 1 + (state.perks.k2 || 0) * 0.5;
+        if (state.relics.r4) mult *= 2.2;
+        if (state.relics.r5) mult *= 2.5;
+        return base * mult;
+      }
+
+      function getTribulationChance() {
+        const info = getRealmInfo(state.realmIndex);
+        if (!info.isMajorBreak) return 100;
+        const base = Math.max(45, 85 - info.majorIdx * 4);
+        const relicBonus = state.relics.r3 ? 15 : 0;
+        const perkBonus = (state.perks.k3 || 0) * 10;
+        return Math.min(100, base + relicBonus + perkBonus + state.shieldBonus + state.failPityBonus);
+      }
+
+      function getPendingDaoMerit() {
+        const majorIdx = getRealmInfo(state.realmIndex).majorIdx;
+        if (majorIdx < 2) return 0; // Requires 金丹期
+        return Math.max(1, Math.floor(Math.pow(state.realmIndex - 6, 1.45) + Math.log10(Math.max(10, state.totalQiRun)) * 0.6));
+      }
+
+      function calcBulkCost(baseCost, growth, currentLv, mode, currency) {
+        if (mode === '1') {
+          return { count: 1, cost: Math.floor(baseCost * Math.pow(growth, currentLv)) };
+        }
+        if (mode === '10') {
+          let total = 0;
+          for (let i = 0; i < 10; i++) {
+            total += Math.floor(baseCost * Math.pow(growth, currentLv + i));
+          }
+          return { count: 10, cost: total };
+        }
+        // max affordable (cap at 50 per click for smoothness)
+        let count = 0;
+        let total = 0;
+        for (let i = 0; i < 50; i++) {
+          const next = Math.floor(baseCost * Math.pow(growth, currentLv + i));
+          if (total + next > currency) break;
+          total += next;
+          count++;
+        }
+        if (count === 0) {
+          return { count: 1, cost: Math.floor(baseCost * Math.pow(growth, currentLv)) };
+        }
+        return { count: count, cost: total };
+      }
+
+      // ==========================================
+      // 4. Web Audio Pentatonic Guzheng Synthesizer
+      // ==========================================
+      let audioCtx = null;
+      const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+
+      function initAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function playPluck(freq, vol, dur) {
+        if (!state.soundOn || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol || 0.06, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + (dur || 0.35));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + (dur || 0.35) + 0.03);
+        } catch (e) {}
+      }
+
+      function sfxMeditate(isCrit) {
+        const note = PENTATONIC[Math.floor(Math.random() * PENTATONIC.length)];
+        playPluck(isCrit ? note * 1.5 : note, isCrit ? 0.09 : 0.045, isCrit ? 0.45 : 0.25);
+      }
+
+      function sfxBreakthrough(success) {
+        if (success) {
+          [392, 523.25, 659.25, 783.99].forEach(function (f, idx) {
+            setTimeout(function () { playPluck(f, 0.08, 0.55); }, idx * 80);
+          });
+        } else {
+          playPluck(165, 0.09, 0.45);
+        }
+      }
+
+      // ==========================================
+      // 5. Ambient Canvas Particles
+      // ==========================================
+      const bgCanvas = document.getElementById('bgCanvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      let bgW = 800;
+      let bgH = 600;
+      const ambientDots = [];
+      const burstDots = [];
+
+      function resizeBg() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgW = window.innerWidth;
+        bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * dpr);
+        bgCanvas.height = Math.floor(bgH * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function seedAmbient() {
+        ambientDots.length = 0;
+        const count = Math.min(48, Math.floor((bgW * bgH) / 18000));
+        for (let i = 0; i < count; i++) {
+          ambientDots.push({
+            x: Math.random() * bgW,
+            y: Math.random() * bgH,
+            r: 1 + Math.random() * 2.2,
+            vy: -0.15 - Math.random() * 0.35,
+            vx: (Math.random() - 0.5) * 0.2,
+            alpha: 0.15 + Math.random() * 0.45,
+            color: Math.random() < 0.65 ? '#d4af37' : '#2dd4bf'
+          });
+        }
+      }
+
+      function spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 1.4 + Math.random() * 3.2;
+          burstDots.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            size: 2 + Math.random() * 2.5,
+            color: color
+          });
+        }
+      }
+
+      function renderBg() {
+        bgCtx.clearRect(0, 0, bgW, bgH);
+        for (let i = 0; i < ambientDots.length; i++) {
+          const d = ambientDots[i];
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.y < -10) { d.y = bgH + 10; d.x = Math.random() * bgW; }
+          if (d.x < -10) d.x = bgW + 10;
+          if (d.x > bgW + 10) d.x = -10;
+          bgCtx.globalAlpha = d.alpha;
+          bgCtx.fillStyle = d.color;
+          bgCtx.beginPath();
+          bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        for (let i = burstDots.length - 1; i >= 0; i--) {
+          const p = burstDots[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.95;
+          p.vy *= 0.95;
+          p.life -= 0.032;
+          if (p.life <= 0) {
+            burstDots.splice(i, 1);
+            continue;
+          }
+          bgCtx.globalAlpha = p.life;
+          bgCtx.fillStyle = p.color;
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        bgCtx.globalAlpha = 1;
+      }
+
+      // ==========================================
+      // 6. UI Helpers (Toast, Modal, Log, Floating)
+      // ==========================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2300);
+      }
+
+      function showModal(title, body, buttons) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').textContent = body;
+        const actions = document.getElementById('modalActions');
+        actions.innerHTML = '';
+        buttons.forEach(function (b) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn ' + (b.cls || '');
+          btn.textContent = b.label;
+          btn.addEventListener('click', function () {
+            document.getElementById('modalBackdrop').classList.remove('show');
+            if (b.onClick) b.onClick();
+          });
+          actions.appendChild(btn);
+        });
+        document.getElementById('modalBackdrop').classList.add('show');
+      }
+
+      function addLog(text, tone) {
+        const now = new Date();
+        const ts = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        state.logs.unshift({ time: ts, text: text, tone: tone || 'gold' });
+        if (state.logs.length > 26) state.logs.pop();
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const box = document.getElementById('logList');
+        box.innerHTML = '';
+        state.logs.forEach(function (item) {
+          const div = document.createElement('div');
+          div.className = 'log-item ' + item.tone;
+          div.innerHTML = '<span class="log-time">' + item.time + '</span>' + item.text;
+          box.appendChild(div);
+        });
+      }
+
+      function spawnFloatText(x, y, text, isCrit) {
+        const el = document.createElement('div');
+        el.className = 'float-num' + (isCrit ? ' crit' : '');
+        el.textContent = text;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        document.body.appendChild(el);
+        setTimeout(function () { el.remove(); }, 860);
+      }
+
+      function triggerFlash() {
+        const f = document.getElementById('lightningFlash');
+        f.classList.add('active');
+        setTimeout(function () { f.classList.remove('active'); }, 120);
+      }
+
+      // ==========================================
+      // 7. Core Actions
+      // ==========================================
+      function handleMeditate(ev) {
+        initAudio();
+        const now = Date.now();
+        if (now - lastClickMs < 900) {
+          comboCount = Math.min(20, comboCount + 1);
+        } else {
+          comboCount = 1;
+        }
+        lastClickMs = now;
+
+        const isCrit = Boolean(state.relics.r6 && Math.random() < 0.2);
+        const gain = getClickPower() * (isCrit ? 5 : 1);
+        state.qi += gain;
+        state.totalQiRun += gain;
+
+        sfxMeditate(isCrit);
+
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+        if (ev && ev.clientX) {
+          x = ev.clientX;
+          y = ev.clientY;
+        } else {
+          const rect = document.getElementById('meditateBtn').getBoundingClientRect();
+          x = rect.left + rect.width / 2;
+          y = rect.top + rect.height / 2;
+        }
+        spawnBurst(x, y, isCrit ? '#f7dfa0' : '#2dd4bf', isCrit ? 14 : 7);
+        spawnFloatText(x, y - 10, (isCrit ? '天道暴击 +' : '+') + fmt(gain), isCrit);
+        updateDynamicUI();
+      }
+
+      function handleBreakthrough() {
+        initAudio();
+        const info = getRealmInfo(state.realmIndex);
+        if (state.qi < info.req) return;
+
+        const chance = getTribulationChance();
+        const roll = Math.random() * 100;
+
+        if (!info.isMajorBreak || roll <= chance) {
+          state.qi -= info.req;
+          state.realmIndex += 1;
+          state.shieldBonus = 0;
+          state.failPityBonus = 0;
+          const nextInfo = getRealmInfo(state.realmIndex);
+          triggerFlash();
+          sfxBreakthrough(true);
+          const rect = document.getElementById('meditateBtn').getBoundingClientRect();
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, '#f7dfa0', 26);
+          addLog('灵台清明，成功突破至【' + nextInfo.title + '】！灵气增幅跃升。', 'gold');
+          showToast('突破成功：' + nextInfo.title);
+          renderAllLists();
+          saveGame(false);
+        } else {
+          // Tribulation failed gently
+          state.qi = Math.floor(state.qi * 0.85);
+          state.failPityBonus = Math.min(50, state.failPityBonus + 10);
+          triggerFlash();
+          sfxBreakthrough(false);
+          addLog('九天雷劫降临，未能扛过最后一道天雷！修为略损，但天道感悟 +10% 成功率。', 'crimson');
+          showToast('渡劫受挫，下次成功率 +10%');
+        }
+        updateDynamicUI();
+      }
+
+      function buyTech(id) {
+        initAudio();
+        const t = TECHNIQUES.find(function (x) { return x.id === id; });
+        if (!t) return;
+        const lv = state.techLv[id] || 0;
+        const calc = calcBulkCost(t.baseCost, t.growth, lv, bulkMode, state.qi);
+        if (state.qi < calc.cost) return;
+        state.qi -= calc.cost;
+        state.techLv[id] = lv + calc.count;
+        playPluck(523.25, 0.06, 0.25);
+        addLog('参悟《' + t.name + '》至第 ' + state.techLv[id] + ' 层。', 'jade');
+        renderTechAndVeins();
+        updateDynamicUI();
+      }
+
+      function buyVein(id) {
+        initAudio();
+        const v = VEINS.find(function (x) { return x.id === id; });
+        if (!v) return;
+        const lv = state.veinLv[id] || 0;
+        const calc = calcBulkCost(v.baseCost, v.growth, lv, bulkMode, state.qi);
+        if (state.qi < calc.cost) return;
+        state.qi -= calc.cost;
+        state.veinLv[id] = lv + calc.count;
+        playPluck(440, 0.06, 0.25);
+        addLog('开辟【' + v.name + '】至 ' + state.veinLv[id] + ' 级，灵石滚滚而来。', 'gold');
+        renderTechAndVeins();
+        updateDynamicUI();
+      }
+
+      function buyPill(id) {
+        initAudio();
+        const p = PILLS.find(function (x) { return x.id === id; });
+        if (!p) return;
+        const bought = state.pillBought[id] || 0;
+        const cost = Math.floor(p.baseStone * Math.pow(p.scale, bought));
+        if (state.stone < cost) return;
+        state.stone -= cost;
+        state.pillBought[id] = bought + 1;
+        playPluck(659.25, 0.07, 0.35);
+
+        if (id === 'p_burst') {
+          const gain = Math.max(120, Math.floor(getQiPerSec() * 60));
+          state.qi += gain;
+          state.totalQiRun += gain;
+          addLog('服下【九转聚气丹】，丹田灵气暴涨 +' + fmt(gain) + '！', 'jade');
+          showToast('灵气 +' + fmt(gain));
+        } else if (id === 'p_buff') {
+          const base = Math.max(Date.now(), state.buffEndMs);
+          state.buffEndMs = base + 60000;
+          addLog('服下【紫霄悟道丹】，60 秒内灵气获取翻倍！', 'purple');
+          showToast('悟道状态开启 ×2');
+        } else if (id === 'p_shield') {
+          state.shieldBonus = Math.min(60, state.shieldBonus + 20);
+          addLog('炼成【玄元护劫丹】，下次渡劫成功率 +20%。', 'gold');
+          showToast('渡劫成功率 +20%');
+        }
+        renderAlchemyAndRelics();
+        updateDynamicUI();
+      }
+
+      function buyRelic(id) {
+        initAudio();
+        const r = RELICS.find(function (x) { return x.id === id; });
+        if (!r || state.relics[id]) return;
+        if (state.stone < r.costStone) return;
+        state.stone -= r.costStone;
+        state.relics[id] = true;
+        triggerFlash();
+        sfxBreakthrough(true);
+        addLog('先天法宝【' + r.name + '】祭炼成功！' + r.bonusText, 'gold');
+        showToast('获得本命法宝：' + r.name);
+        renderAlchemyAndRelics();
+        updateDynamicUI();
+        saveGame(false);
+      }
+
+      function buyPerk(id) {
+        initAudio();
+        const k = PERKS.find(function (x) { return x.id === id; });
+        if (!k) return;
+        const lv = state.perks[id] || 0;
+        if (lv >= k.maxLv) return;
+        const cost = k.baseDao * (lv + 1);
+        if (state.daoMerit < cost) return;
+        state.daoMerit -= cost;
+        state.perks[id] = lv + 1;
+        playPluck(587.33, 0.08, 0.4);
+        addLog('参悟仙界法则【' + k.name + '】至 ' + state.perks[id] + ' 重。', 'purple');
+        renderAscension();
+        updateDynamicUI();
+        saveGame(false);
+      }
+
+      function handleAscend() {
+        const gain = getPendingDaoMerit();
+        if (gain <= 0) return;
+        showModal(
+          '确认兵解飞升？',
+          '飞升将重置当前境界、灵气、灵石与功法等级，但永久保留所有「先天法宝」与「仙界法则」，并获得 +' + gain + ' 点天道功德！',
+          [
+            { label: '暂且缓行' },
+            {
+              label: '即刻飞升',
+              onClick: function () {
+                state.daoMerit += gain;
+                state.ascensions += 1;
+                state.qi = 0;
+                state.totalQiRun = 0;
+                state.stone = 0;
+                state.realmIndex = 0;
+                state.techLv = { t1: 0, t2: 0, t3: 0, t4: 0, t5: 0, t6: 0 };
+                state.veinLv = { v1: 0, v2: 0, v3: 0, v4: 0 };
+                state.pillBought = { p_burst: 0, p_buff: 0, p_shield: 0 };
+                state.buffEndMs = 0;
+                state.shieldBonus = 0;
+                state.failPityBonus = 0;
+                triggerFlash();
+                sfxBreakthrough(true);
+                addLog('第 ' + state.ascensions + ' 世轮回圆满，获天道功德 +' + gain + '，重踏仙途！', 'purple');
+                showToast('飞升成功！功德 +' + gain);
+                switchTab('chamber');
+                renderAllLists();
+                updateDynamicUI();
+                saveGame(false);
+              }
+            }
+          ]
+        );
+      }
+
+      // ==========================================
+      // 8. Random Encounters (奇遇)
+      // ==========================================
+      function spawnEncounter() {
+        const pick = ENCOUNTERS[Math.floor(Math.random() * ENCOUNTERS.length)];
+        activeEncounter = pick;
+        encounterEndMs = Date.now() + 30000;
+        document.getElementById('encTitle').textContent = '✦ 奇遇 · ' + pick.title;
+        document.getElementById('encDesc').textContent = pick.desc;
+        document.getElementById('encBtnA').textContent = pick.optA.label;
+        document.getElementById('encBtnB').textContent = pick.optB.label;
+        document.getElementById('encounterBox').classList.add('show');
+      }
+
+      function resolveEncounter(choice) {
+        if (!activeEncounter) return;
+        initAudio();
+        const act = choice === 'A' ? activeEncounter.optA.action : activeEncounter.optB.action;
+        playPluck(587.33, 0.08, 0.4);
+
+        if (act === 'qi_big') {
+          const gain = Math.max(80, Math.floor(getQiPerSec() * 45 + getClickPower() * 25));
+          state.qi += gain;
+          state.totalQiRun += gain;
+          addLog('奇遇收获：吸纳秘境灵气 +' + fmt(gain) + '。', 'jade');
+          showToast('奇遇灵气 +' + fmt(gain));
+        } else if (act === 'stone_big') {
+          const gain = Math.max(18, Math.floor(getStonePerSec() * 60 + 15 * (getRealmInfo(state.realmIndex).majorIdx + 1)));
+          state.stone += gain;
+          addLog('奇遇收获：觅得极品灵石 +' + fmt(gain) + '。', 'gold');
+          showToast('奇遇灵石 +' + fmt(gain));
+        } else if (act === 'buff_45') {
+          state.buffEndMs = Math.max(Date.now(), state.buffEndMs) + 45000;
+          addLog('奇遇顿悟：获得 45 秒双倍灵气加持！', 'purple');
+          showToast('顿悟 ×2 灵气 45秒');
+        } else if (act === 'shield_15') {
+          state.shieldBonus = Math.min(60, state.shieldBonus + 15);
+          addLog('奇遇赐福：获得护劫灵符，渡劫成功率 +15%。', 'gold');
+          showToast('渡劫成功率 +15%');
+        }
+
+        activeEncounter = null;
+        document.getElementById('encounterBox').classList.remove('show');
+        const cooldown = Math.max(22000, 48000 - (state.perks.k3 || 0) * 5000);
+        nextEncounterMs = Date.now() + cooldown;
+        updateDynamicUI();
+      }
+
+      // ==========================================
+      // 9. Rendering Functions
+      // ==========================================
+      function renderTechAndVeins() {
+        const majorIdx = getRealmInfo(state.realmIndex).majorIdx;
+        const techGrid = document.getElementById('techGrid');
+        techGrid.innerHTML = '';
+
+        TECHNIQUES.forEach(function (t) {
+          const lv = state.techLv[t.id] || 0;
+          const locked = majorIdx < t.unlockMajor;
+          const calc = calcBulkCost(t.baseCost, t.growth, lv, bulkMode, state.qi);
+          const canBuy = !locked && state.qi >= calc.cost;
+
+          const card = document.createElement('div');
+          card.className = 'upgrade-card' + (canBuy ? ' affordable' : '');
+          card.innerHTML =
+            '<div>' +
+              '<div class="up-top">' +
+                '<div class="up-name">' + t.name + '</div>' +
+                '<span class="up-lv">Lv.' + lv + '</span>' +
+              '</div>' +
+              '<div class="up-desc" style="margin-top:4px;">' + t.desc + '</div>' +
+              '<div class="up-effect" style="margin-top:5px;">+' + fmt(t.qiPerSec) + ' 灵气/s · +' + fmt(t.clickAdd) + ' 吐纳</div>' +
+            '</div>' +
+            '<button type="button" class="buy-btn ' + (canBuy ? 'can-buy' : '') + '" data-buy-tech="' + t.id + '">' +
+              '<span>' + (locked ? '需 ' + MAJOR_REALMS[t.unlockMajor].name : '参悟 ×' + calc.count) + '</span>' +
+              '<span>' + (locked ? '未解锁' : fmt(calc.cost) + ' 灵气') + '</span>' +
+            '</button>';
+          techGrid.appendChild(card);
+        });
+
+        const veinGrid = document.getElementById('veinGrid');
+        veinGrid.innerHTML = '';
+
+        VEINS.forEach(function (v) {
+          const lv = state.veinLv[v.id] || 0;
+          const locked = majorIdx < v.unlockMajor;
+          const calc = calcBulkCost(v.baseCost, v.growth, lv, bulkMode, state.qi);
+          const canBuy = !locked && state.qi >= calc.cost;
+
+          const card = document.createElement('div');
+          card.className = 'upgrade-card' + (canBuy ? ' affordable' : '');
+          card.innerHTML =
+            '<div>' +
+              '<div class="up-top">' +
+                '<div class="up-name">' + v.name + '</div>' +
+                '<span class="up-lv">Lv.' + lv + '</span>' +
+              '</div>' +
+              '<div class="up-desc" style="margin-top:4px;">' + v.desc + '</div>' +
+              '<div class="up-effect" style="margin-top:5px;">+' + fmt(v.stonePerSec) + ' 灵石/s</div>' +
+            '</div>' +
+            '<button type="button" class="buy-btn ' + (canBuy ? 'can-buy' : '') + '" data-buy-vein="' + v.id + '">' +
+              '<span>' + (locked ? '需 ' + MAJOR_REALMS[v.unlockMajor].name : '开辟 ×' + calc.count) + '</span>' +
+              '<span>' + (locked ? '未解锁' : fmt(calc.cost) + ' 灵气') + '</span>' +
+            '</button>';
+          veinGrid.appendChild(card);
+        });
+      }
+
+      function renderAlchemyAndRelics() {
+        document.getElementById('pillShieldText').textContent = '当前护劫加成: +' + state.shieldBonus + '%';
+        const pillGrid = document.getElementById('pillGrid');
+        pillGrid.innerHTML = '';
+
+        PILLS.forEach(function (p) {
+          const bought = state.pillBought[p.id] || 0;
+          const cost = Math.floor(p.baseStone * Math.pow(p.scale, bought));
+          const canBuy = state.stone >= cost;
+
+          const card = document.createElement('div');
+          card.className = 'upgrade-card' + (canBuy ? ' affordable' : '');
+          card.innerHTML =
+            '<div>' +
+              '<div class="up-top">' +
+                '<div class="up-name">' + p.name + '</div>' +
+                '<span class="up-lv">已炼 ' + bought + '</span>' +
+              '</div>' +
+              '<div class="up-desc" style="margin-top:4px;">' + p.desc + '</div>' +
+            '</div>' +
+            '<button type="button" class="buy-btn ' + (canBuy ? 'can-buy' : '') + '" data-buy-pill="' + p.id + '">' +
+              '<span>开炉炼制</span>' +
+              '<span>' + fmt(cost) + ' 灵石</span>' +
+            '</button>';
+          pillGrid.appendChild(card);
+        });
+
+        const relicGrid = document.getElementById('relicGrid');
+        relicGrid.innerHTML = '';
+
+        RELICS.forEach(function (r) {
+          const owned = Boolean(state.relics[r.id]);
+          const canBuy = !owned && state.stone >= r.costStone;
+
+          const card = document.createElement('div');
+          card.className = 'upgrade-card' + (owned ? ' owned-relic' : (canBuy ? ' affordable' : ''));
+          card.innerHTML =
+            '<div>' +
+              '<div class="up-top">' +
+                '<div class="up-name">' + r.name + '</div>' +
+                '<span class="up-lv">' + (owned ? '已祭炼' : '先天') + '</span>' +
+              '</div>' +
+              '<div class="up-desc" style="margin-top:4px;">' + r.desc + '</div>' +
+              '<div class="up-effect" style="margin-top:5px;">' + r.bonusText + '</div>' +
+            '</div>' +
+            (owned
+              ? '<button type="button" class="buy-btn done" disabled>已认主护体</button>'
+              : '<button type="button" class="buy-btn ' + (canBuy ? 'can-buy' : '') + '" data-buy-relic="' + r.id + '"><span>祭炼法宝</span><span>' + fmt(r.costStone) + ' 灵石</span></button>');
+          relicGrid.appendChild(card);
+        });
+      }
+
+      function renderAscension() {
+        const gain = getPendingDaoMerit();
+        document.getElementById('pendingDaoText').textContent = '+' + fmt(gain);
+        const btn = document.getElementById('ascendBtn');
+        if (gain > 0) {
+          btn.className = 'breakthrough-btn ready';
+          btn.textContent = '兵解飞升 · 获 +' + fmt(gain) + ' 天道功德';
+        } else {
+          btn.className = 'breakthrough-btn';
+          btn.textContent = '需达到 金丹期 · 初期 方可飞升';
+        }
+
+        const perkGrid = document.getElementById('perkGrid');
+        perkGrid.innerHTML = '';
+        PERKS.forEach(function (k) {
+          const lv = state.perks[k.id] || 0;
+          const maxed = lv >= k.maxLv;
+          const cost = k.baseDao * (lv + 1);
+          const canBuy = !maxed && state.daoMerit >= cost;
+
+          const card = document.createElement('div');
+          card.className = 'upgrade-card' + (maxed ? ' owned-relic' : (canBuy ? ' affordable' : ''));
+          card.innerHTML =
+            '<div>' +
+              '<div class="up-top">' +
+                '<div class="up-name">' + k.name + '</div>' +
+                '<span class="up-lv">' + lv + '/' + k.maxLv + '</span>' +
+              '</div>' +
+              '<div class="up-desc" style="margin-top:4px;">' + k.desc + '</div>' +
+            '</div>' +
+            (maxed
+              ? '<button type="button" class="buy-btn done" disabled>已至大圆满</button>'
+              : '<button type="button" class="buy-btn ' + (canBuy ? 'can-buy' : '') + '" data-buy-perk="' + k.id + '"><span>参悟法则</span><span>' + cost + ' 功德</span></button>');
+          perkGrid.appendChild(card);
+        });
+      }
+
+      function renderAllLists() {
+        renderTechAndVeins();
+        renderAlchemyAndRelics();
+        renderAscension();
+      }
+
+      function updateDynamicUI() {
+        const info = getRealmInfo(state.realmIndex);
+        const qiPerSec = getQiPerSec();
+        const stonePerSec = getStonePerSec();
+        const clickPow = getClickPower();
+
+        document.getElementById('sealChar').textContent = info.seal;
+        document.getElementById('realmName').textContent = info.title;
+        document.getElementById('daoBonusText').textContent = '全局增幅 ×' + getGlobalQiMult().toFixed(2);
+        document.getElementById('qiVal').textContent = fmt(state.qi);
+        document.getElementById('qiRateText').textContent = '+' + fmt(qiPerSec) + '/s';
+        document.getElementById('stoneVal').textContent = fmt(state.stone);
+        document.getElementById('stoneRateText').textContent = '+' + fmt(stonePerSec) + '/s';
+        document.getElementById('daoVal').textContent = fmt(state.daoMerit);
+        document.getElementById('ascendCountText').textContent = '第' + (state.ascensions + 1) + '世';
+        document.getElementById('clickPowerText').textContent = '+' + fmt(clickPow) + ' 灵气';
+
+        // Buff Pill
+        const buffLeft = Math.ceil((state.buffEndMs - Date.now()) / 1000);
+        const buffPill = document.getElementById('buffPill');
+        if (buffLeft > 0) {
+          buffPill.style.display = 'inline-flex';
+          buffPill.textContent = '悟道 ×2 · ' + buffLeft + 's';
+        } else {
+          buffPill.style.display = 'none';
+        }
+
+        // Combo hint
+        const comboEl = document.getElementById('comboHint');
+        if (comboCount >= 3 && Date.now() - lastClickMs < 1100) {
+          const pct = Math.min(20, comboCount) * 3;
+          comboEl.innerHTML = '灵潮共振 <strong>' + comboCount + ' 连击</strong> · 吐纳加成 <strong>+' + pct + '%</strong>';
+        } else {
+          comboEl.textContent = '轻触聚灵法阵引气入体 · 连击触发灵潮';
+        }
+
+        // Progress & Breakthrough
+        const pct = Math.min(100, (state.qi / info.req) * 100);
+        document.getElementById('nextRealmLabel').textContent = '下一境界：' + getNextRealmTitle();
+        document.getElementById('progressPctText').textContent = pct.toFixed(1) + '%';
+        document.getElementById('progressBar').style.width = pct + '%';
+
+        const chance = getTribulationChance();
+        document.getElementById('tribChanceText').textContent = info.isMajorBreak
+          ? '天劫成功率 ' + chance + '%'
+          : '小境界突破 100%';
+
+        const bBtn = document.getElementById('breakthroughBtn');
+        if (state.qi >= info.req) {
+          bBtn.className = 'breakthrough-btn ready';
+          bBtn.textContent = info.isMajorBreak
+            ? '引动天劫 · 突破 ' + getNextRealmTitle() + ' (' + chance + '%)'
+            : '灵气圆满 · 立即突破至 ' + getNextRealmTitle();
+        } else {
+          bBtn.className = 'breakthrough-btn';
+          bBtn.textContent = '修为积蓄中 (' + fmt(state.qi) + ' / ' + fmt(info.req) + ')';
+        }
+
+        // Red notification dots
+        const majorIdx = info.majorIdx;
+        const canTech = TECHNIQUES.some(function (t) {
+          return majorIdx >= t.unlockMajor && state.qi >= Math.floor(t.baseCost * Math.pow(t.growth, state.techLv[t.id] || 0));
+        }) || VEINS.some(function (v) {
+          return majorIdx >= v.unlockMajor && state.qi >= Math.floor(v.baseCost * Math.pow(v.growth, state.veinLv[v.id] || 0));
+        });
+        document.getElementById('dotTech').classList.toggle('show', canTech);
+
+        const canAlch = RELICS.some(function (r) {
+          return !state.relics[r.id] && state.stone >= r.costStone;
+        }) || PILLS.some(function (p) {
+          return state.stone >= Math.floor(p.baseStone * Math.pow(p.scale, state.pillBought[p.id] || 0));
+        });
+        document.getElementById('dotAlch').classList.toggle('show', canAlch);
+        document.getElementById('dotAsc').classList.toggle('show', getPendingDaoMerit() > 0);
+
+        // Encounter timer
+        if (activeEncounter) {
+          const left = Math.max(0, Math.ceil((encounterEndMs - Date.now()) / 1000));
+          document.getElementById('encTimer').textContent = left + 's';
+          if (left <= 0) {
+            activeEncounter = null;
+            document.getElementById('encounterBox').classList.remove('show');
+            nextEncounterMs = Date.now() + 40000;
+          }
+        }
+      }
+
+      // ==========================================
+      // 10. Save / Load & Offline Earnings
+      // ==========================================
+      function saveGame(showNotice) {
+        state.lastSaveMs = Date.now();
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          if (showNotice) showToast('玉简存念已保存');
+        } catch (e) {
+          if (showNotice) showToast('当前环境禁用本地存档，请使用导出玉简码');
+        }
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.qi === 'number') {
+            state = Object.assign(createDefaultState(), parsed);
+            const elapsedSec = Math.min(86400, Math.max(0, Math.floor((Date.now() - (state.lastSaveMs || Date.now())) / 1000)));
+            if (elapsedSec >= 30) {
+              const rateFactor = state.relics.r4 ? 1.0 : 0.6;
+              const offQi = getQiPerSec() * elapsedSec * rateFactor;
+              const offStone = getStonePerSec() * elapsedSec * rateFactor;
+              if (offQi > 1 || offStone > 0.5) {
+                state.qi += offQi;
+                state.totalQiRun += offQi;
+                state.stone += offStone;
+                addLog('闭关归来（离线 ' + Math.floor(elapsedSec / 60) + ' 分钟）：获灵气 +' + fmt(offQi) + '，灵石 +' + fmt(offStone) + '。', 'jade');
+              }
+            }
+          }
+        } catch (e) {
+          // Ignore corrupted or blocked storage
+        }
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        document.querySelectorAll('.view-panel').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'view-' + tab);
+        });
+        renderAllLists();
+      }
+
+      // ==========================================
+      // 11. Event Bindings
+      // ==========================================
+      document.getElementById('meditateBtn').addEventListener('click', handleMeditate);
+      document.getElementById('breakthroughBtn').addEventListener('click', handleBreakthrough);
+      document.getElementById('ascendBtn').addEventListener('click', handleAscend);
+      document.getElementById('encBtnA').addEventListener('click', function () { resolveEncounter('A'); });
+      document.getElementById('encBtnB').addEventListener('click', function () { resolveEncounter('B'); });
+
+      document.getElementById('soundBtn').addEventListener('click', function () {
+        initAudio();
+        state.soundOn = !state.soundOn;
+        const btn = document.getElementById('soundBtn');
+        btn.textContent = state.soundOn ? '琴音:开' : '琴音:关';
+        btn.classList.toggle('off', !state.soundOn);
+        if (state.soundOn) playPluck(523.25, 0.06, 0.25);
+      });
+
+      document.getElementById('quickSaveBtn').addEventListener('click', function () {
+        saveGame(true);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          initAudio();
+          playPluck(392, 0.04, 0.16);
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.querySelectorAll('.bulk-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          bulkMode = btn.getAttribute('data-bulk');
+          document.querySelectorAll('.bulk-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderTechAndVeins();
+        });
+      });
+
+      // Delegated clicks for dynamic lists
+      document.getElementById('view-techniques').addEventListener('click', function (e) {
+        const tBtn = e.target.closest('[data-buy-tech]');
+        if (tBtn) { buyTech(tBtn.getAttribute('data-buy-tech')); return; }
+        const vBtn = e.target.closest('[data-buy-vein]');
+        if (vBtn) { buyVein(vBtn.getAttribute('data-buy-vein')); }
+      });
+
+      document.getElementById('view-alchemy').addEventListener('click', function (e) {
+        const pBtn = e.target.closest('[data-buy-pill]');
+        if (pBtn) { buyPill(pBtn.getAttribute('data-buy-pill')); return; }
+        const rBtn = e.target.closest('[data-buy-relic]');
+        if (rBtn) { buyRelic(rBtn.getAttribute('data-buy-relic')); }
+      });
+
+      document.getElementById('view-ascend').addEventListener('click', function (e) {
+        const kBtn = e.target.closest('[data-buy-perk]');
+        if (kBtn) { buyPerk(kBtn.getAttribute('data-buy-perk')); }
+      });
+
+      // Save Export / Import / Reset
+      document.getElementById('exportBtn').addEventListener('click', function () {
+        saveGame(false);
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const area = document.getElementById('saveTextarea');
+        area.value = code;
+        area.select();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(function () {});
+          } else {
+            document.execCommand('copy');
+          }
+        } catch (e) {}
+        showToast('玉简码已生成并复制');
+      });
+
+      document.getElementById('importBtn').addEventListener('click', function () {
+        const code = document.getElementById('saveTextarea').value.trim();
+        if (!code) { showToast('请先粘贴玉简码'); return; }
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(code))));
+          if (!decoded || typeof decoded.qi !== 'number') throw new Error('bad');
+          state = Object.assign(createDefaultState(), decoded);
+          saveGame(false);
+          renderAllLists();
+          renderLogs();
+          updateDynamicUI();
+          showToast('玉简存档恢复成功');
+        } catch (e) {
+          showToast('玉简码格式无效，请检查完整复制');
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        showModal(
+          '散功重来？',
+          '此操作将彻底清空所有境界、法宝与天道功德，恢复为初入仙途状态，无法撤销。',
+          [
+            { label: '取消' },
+            {
+              label: '确认清空',
+              cls: 'btn-danger',
+              onClick: function () {
+                state = createDefaultState();
+                addLog('大道重开，你重回练气初期，再踏太虚仙途。', 'gold');
+                saveGame(false);
+                renderAllLists();
+                updateDynamicUI();
+                showToast('已重置存档');
+              }
+            }
+          ]
+        );
+      });
+
+      // ==========================================
+      // 12. Main Game Loop & Init
+      // ==========================================
+      let lastTick = performance.now();
+      let listRefreshAcc = 0;
+      let autoSaveAcc = 0;
+
+      function mainLoop(now) {
+        const dt = Math.min(0.25, (now - lastTick) / 1000);
+        lastTick = now;
+
+        // Passive gains
+        const qiGain = getQiPerSec() * dt;
+        const stoneGain = getStonePerSec() * dt;
+        if (qiGain > 0) {
+          state.qi += qiGain;
+          state.totalQiRun += qiGain;
+        }
+        if (stoneGain > 0) {
+          state.stone += stoneGain;
+        }
+
+        // Check encounter spawn
+        if (!activeEncounter && Date.now() >= nextEncounterMs) {
+          spawnEncounter();
+        }
+
+        renderBg();
+        updateDynamicUI();
+
+        listRefreshAcc += dt;
+        if (listRefreshAcc >= 0.45) {
+          listRefreshAcc = 0;
+          if (currentTab === 'techniques') renderTechAndVeins();
+          else if (currentTab === 'alchemy') renderAlchemyAndRelics();
+          else if (currentTab === 'ascend') renderAscension();
+        }
+
+        autoSaveAcc += dt;
+        if (autoSaveAcc >= 5) {
+          autoSaveAcc = 0;
+          saveGame(false);
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.addEventListener('resize', function () {
+        resizeBg();
+        seedAmbient();
+      });
+
+      window.onload = function () {
+        resizeBg();
+        seedAmbient();
+        loadGame();
+        if (state.logs.length === 0) {
+          addLog('踏入太虚仙途。轻触中央「聚灵法阵」吐纳引气，积蓄修为以图突破。', 'gold');
+        }
+        const sBtn = document.getElementById('soundBtn');
+        sBtn.textContent = state.soundOn ? '琴音:开' : '琴音:关';
+        sBtn.classList.toggle('off', !state.soundOn);
+
+        renderLogs();
+        renderAllLists();
+        updateDynamicUI();
+        lastTick = performance.now();
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
