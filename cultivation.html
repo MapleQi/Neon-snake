@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>太虚仙途 · 豪华水墨修仙增量</title>
   <style>
     :root {
@@ -919,6 +919,100 @@
       .array-core-title { font-size: 18px; }
       .tab-btn { font-size: 13px; padding: 8px 2px; }
     }
+  
+    /* Mobile navigation and cultivation scene */
+    body { min-height:100vh; background:radial-gradient(ellipse at top,#153338,transparent 68%),#050b14 }
+    .nav-tabs { grid-template-columns:repeat(6,minmax(0,1fr)) }
+    .tab-btn { min-height:46px; color:#c1cfda }
+    .tab-btn svg { width:21px; height:21px; vertical-align:middle; margin-right:7px }
+    .tab-btn.active { color:#ffe19d; background:linear-gradient(#ffd88122,#ffd88106); border-color:#ebca7144 }
+    .mini-btn,.buy-btn,.breakthrough-btn,.bulk-btn { min-height:44px; touch-action:manipulation }
+    .mini-btn { font-size:14px }
+    .section-sub,.up-desc,.log-item,.combo-hint { font-size:13px; line-height:1.55 }
+    .combo-hint { height:auto; text-align:center }
+    .section-head { flex-wrap:wrap }
+    .realm-meta { flex-wrap:wrap }
+    .save-input { font-size:16px }
+    .modal-card { max-height:85dvh; overflow:auto }
+    .toast-box { top:calc(12px + env(safe-area-inset-top)) }
+    .meditation-stage {
+      isolation:isolate; padding-top:24px;
+      background:radial-gradient(ellipse at 50% 36%,#176566 0%,#0c303d 39%,#091426 75%);
+    }
+    .peaks { position:absolute; left:0; bottom:112px; width:100%; height:64%; z-index:-1; pointer-events:none }
+    .array-btn { width:min(70vw,284px); height:auto; aspect-ratio:1; border-radius:50%; -webkit-user-select:none }
+    .array-btn::before { content:""; position:absolute; inset:4%; border-radius:50%;
+      background:repeating-conic-gradient(#9ffffe24 0deg,transparent 4deg 12deg);
+      mask-image:radial-gradient(black,transparent 70%); animation:spinCW 32s linear infinite }
+    .array-core { width:43%; height:43%; background:radial-gradient(circle at 50% 110%,#1f9f93,#103540 60%,#0a202c);
+      box-shadow:inset 0 0 24px #4cffee70,0 0 22px #54f9ee80,0 0 65px #139eaf; border:1px solid #fff4bf }
+    .array-core-title { font-size:clamp(20px,6vw,27px); color:#fff4be; letter-spacing:.18em; padding-left:.18em }
+    .array-core-sub { color:#aefff2; font-size:12px }
+    .array-svg { filter:drop-shadow(0 0 3px #76edcd70) }
+    .orbit { transform-origin:100px 100px; animation:spinCW 8s linear infinite }
+    .combo-hint { color:#c2dfdf }
+    .bar-fill { box-shadow:0 0 14px #72ffe3 }
+    .breakthrough-btn.ready { color:#302007; background:linear-gradient(115deg,#d1994e,#fff1b4,#e7ac53) }
+    .setting,.award { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid #b7dade20 }
+    .setting { justify-content:space-between }
+    .setting button { min-width:84px }
+    .setting:last-child { border:0 }
+    .setting select { background:#102635; border:1px solid var(--gold-border); border-radius:9px; font-size:16px; color:#ffe7ac; min-height:44px; padding:0 9px }
+    .home { text-decoration:none; color:#8fe7db; display:block; text-align:center; padding:15px }
+    .award { padding:14px; border:1px solid #ffffff16; border-radius:13px; background:#111d2a }
+    .award b,.setting b { font:700 17px var(--font-serif); letter-spacing:.05em }
+    .award i { flex:none; width:44px; line-height:44px; text-align:center; border:1px solid; border-radius:50%; font:22px/44px var(--font-serif); color:#94a6b8 }
+    .award small { display:block; margin-top:6px; color:#bcc9d6; font-size:13px }
+    .award span { margin-left:auto; font-size:12px; color:#b5c7d4; white-space:nowrap }
+    .earned { border-color:#ebc27266; background:linear-gradient(125deg,#39302188,#142526) }
+    .earned i,.earned b,.earned span { color:#ffe2a0; text-shadow:0 0 12px #edab42a0 }
+    .earned i { box-shadow:inset 0 0 14px #ffcf5b40 }
+    #awardGrid { margin-top:18px }
+    #awardCount { color:#ffe4a7; font:19px var(--font-serif) }
+    .quiet *,.quiet *::before,.quiet *::after { animation:none!important; transition:none!important }
+    .quiet #bgCanvas,.quiet .lightning-flash { display:none }
+    #bgCanvas { z-index:4 }
+    .breakthrough-btn:not(.ready) { color:#aabad0 }
+    .array-btn { overflow:clip; overflow-clip-margin:10px }
+    @media(min-width:760px) { .encounter-box { grid-column:1/-1; order:-1 } }
+    @media(max-height:640px) and (max-width:759px) {
+      .meditation-stage { padding-block:11px }
+      .combo-hint,.progress-wrap,.breakthrough-btn { margin-top:6px }
+    }
+    @media(max-width:759px) {
+      .app-wrap { padding:calc(9px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); gap:10px }
+      .nav-tabs { position:fixed; bottom:0; inset-inline:0; z-index:20; border-radius:18px 18px 0 0; padding:5px 4px calc(6px + env(safe-area-inset-bottom)); background:#091522f7; gap:1px; box-shadow:0 -8px 26px #0006 }
+      .tab-btn { padding:6px 0; font-size:13px; min-height:55px; letter-spacing:.03em }
+      .tab-btn svg { display:block; margin:0 auto 4px }
+      .hud-card,.lux-card { padding:12px }
+      .hud-top { margin-bottom:9px }
+      .res-grid { gap:5px }
+      .res-box { display:grid; gap:3px; padding:6px 3px; text-align:center }
+      .res-label { display:contents }
+      .res-label span { font-size:12px }
+      .res-rate { grid-row:3; justify-self:center; font-size:11px!important }
+      .res-val { grid-row:2; font-size:15px }
+      .meditation-stage { padding:20px 12px 14px }
+      .array-btn { width:clamp(184px,min(73vw,35svh),308px) }
+      .bulk-bar { width:100% }
+      .bulk-btn { flex:1; font-size:14px }
+      .save-row button { flex:1; padding-inline:6px }
+      .encounter-actions button { white-space:normal }
+      .award { gap:9px; padding:12px 10px }
+      .progress-meta,.combo-hint { font-size:12px }
+      .upgrade-card,.item-grid,.chamber-grid,.chamber-grid>* { min-width:0 }
+      .section-sub { color:#a9bccc }
+      .buy-btn { font-size:14px }
+    }
+    @media(max-width:360px) {
+      .seal-badge { width:34px; height:38px }
+      .res-val { font-size:13px }
+      .hud-card,.lux-card { padding-inline:9px }
+      .award i { width:34px; line-height:34px }
+      .award small { font-size:12px }
+    }
+    .lite .array-svg { filter:none }
+    .lite .orbit,.lite .array-btn::before { animation:none }
   </style>
 </head>
 <body>
@@ -950,7 +1044,7 @@
           </div>
         </div>
         <div class="hud-actions">
-          <button type="button" class="mini-btn" id="soundBtn">琴音:开</button>
+          <a class="home" style="padding:12px 6px;font-size:14px" href="./">大厅</a>
           <button type="button" class="mini-btn" id="quickSaveBtn">存念</button>
         </div>
       </div>
@@ -982,31 +1076,29 @@
 
     <!-- Main Navigation -->
     <nav class="nav-tabs" aria-label="功能导航">
-      <button type="button" class="tab-btn active" data-tab="chamber">修炼洞府</button>
-      <button type="button" class="tab-btn" data-tab="techniques">功法灵脉<span class="tab-dot" id="dotTech"></span></button>
-      <button type="button" class="tab-btn" data-tab="alchemy">炼丹法宝<span class="tab-dot" id="dotAlch"></span></button>
-      <button type="button" class="tab-btn" data-tab="ascend">飞升天道<span class="tab-dot" id="dotAsc"></span></button>
-    </nav>
+        <button type="button" class="tab-btn active" data-tab="chamber" aria-controls="view-chamber"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M2 19 9 5l4 8 3-5 6 11H2Zm4-8 3 2 2-2"/></svg>洞府</button>
+        <button type="button" class="tab-btn" data-tab="techniques" aria-controls="view-techniques"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M12 7Q7 3 2 5v14q5-2 10 2 5-4 10-2V5q-5-2-10 2v14"/></svg>功法<span class="tab-dot" id="dotTech"></span></button>
+        <button type="button" class="tab-btn" data-tab="alchemy" aria-controls="view-alchemy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M5 8h14l2 7-4 5H7l-4-5 2-7Zm2-3h10M12 2v3M7 20l-1 2m11-2 1 2M12 11l-2 4 2 2 2-2Z"/></svg>炼丹<span class="tab-dot" id="dotAlch"></span></button>
+        <button type="button" class="tab-btn" data-tab="ascend" aria-controls="view-ascend"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M12 21V3M5 10l7-7 7 7M5 16l7-7 7 7"/></svg>飞升<span class="tab-dot" id="dotAsc"></span></button>
+        <button type="button" class="tab-btn" data-tab="awards" aria-controls="view-awards"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 6H2q0 7 5 6m11-6h4q0 7-5 6m-5 3v6m-5 0h10"/></svg>成就</button>
+        <button type="button" class="tab-btn" data-tab="settings" aria-controls="view-settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m5 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>设置</button>
+      </nav>
 
     <!-- Tab 1: Cultivation Chamber -->
     <section class="view-panel active" id="view-chamber">
-      <!-- Dynamic Random Encounter -->
-      <div class="encounter-box" id="encounterBox">
-        <div class="encounter-title">
-          <span id="encTitle">秘境奇遇</span>
-          <span style="font-size:11px;color:#c084fc;font-family:var(--font-mono);" id="encTimer">30s</span>
-        </div>
-        <p class="encounter-desc" id="encDesc"></p>
-        <div class="encounter-actions">
-          <button type="button" class="mini-btn" id="encBtnA"></button>
-          <button type="button" class="mini-btn" id="encBtnB"></button>
-        </div>
-      </div>
-
       <div class="chamber-grid">
         <!-- Meditation Array Card -->
         <div class="lux-card meditation-stage">
-          <button type="button" class="array-btn" id="meditateBtn" aria-label="点击吐纳引气">
+          <svg class="peaks" viewBox="0 0 420 240" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#469694"/><stop offset="1" stop-color="#0c2636"/></linearGradient>
+                <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#102a39"/><stop offset="1" stop-color="#091626" stop-opacity="0"/></linearGradient>
+              </defs>
+              <path fill="url(#mist)" opacity=".54" d="M0 63 20 82 30 76 40 87 57 42 63 38 68 56 74 55 95 110 112 100 135 138 250 161 301 116 317 120 340 70 356 89 376 30 383 48 390 50 402 87 420 64V215H0Z"/>
+              <path fill="url(#ink)" d="M0 40 12 53 29 102 42 93 53 120 68 126 82 101 105 158 123 151 182 190 280 176 325 146 349 109 360 125 379 93 389 108 408 59 420 50V240H0Z"/>
+              <path fill="none" stroke="#abffec" opacity=".28" d="M0 143q26-6 54 0t76 0M0 155q62-6 85 0m335-18q-43-10-90 0t-80 0m170 12q-42-5-84 2"/>
+            </svg>
+            <button type="button" class="array-btn" id="meditateBtn" aria-label="点击吐纳引气">
             <svg class="array-svg" viewBox="0 0 200 200" aria-hidden="true">
               <defs>
                 <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1015,7 +1107,22 @@
                   <stop offset="100%" stop-color="#8c6d23" />
                 </linearGradient>
               </defs>
-              <!-- Outer Celestial Ring -->
+              <g class="orbit">
+                  <circle cx="100" cy="100" r="98" fill="none" stroke="#8afbe6" stroke-width=".55" stroke-dasharray="1 3"/>
+                  <path d="M2 100a98 98 0 0 1 66-93M198 100a98 98 0 0 1-66 93" fill="none" stroke="#94ffec" stroke-width="1.5"/>
+                  <path fill="#fff4bc" d="M68 1l2 5 5 1-5 2-2 5-2-5-5-2 5-1zm64 185 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+                </g>
+                <g class="ring-inner" fill="#ffedb6" font-size="12" text-anchor="middle">
+                  <text x="100" y="28" transform="rotate(0 100 100)">☰</text>
+                  <text x="100" y="28" transform="rotate(45 100 100)">☱</text>
+                  <text x="100" y="28" transform="rotate(90 100 100)">☲</text>
+                  <text x="100" y="28" transform="rotate(135 100 100)">☳</text>
+                  <text x="100" y="28" transform="rotate(180 100 100)">☴</text>
+                  <text x="100" y="28" transform="rotate(225 100 100)">☵</text>
+                  <text x="100" y="28" transform="rotate(270 100 100)">☶</text>
+                  <text x="100" y="28" transform="rotate(315 100 100)">☷</text>
+                </g>
+                <!-- Outer Celestial Ring -->
               <g class="ring-outer">
                 <circle cx="100" cy="100" r="92" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="6 4" opacity="0.7" />
                 <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(45,212,191,0.35)" stroke-width="1" />
@@ -1054,7 +1161,19 @@
           </div>
         </div>
 
-        <!-- Chronicle Log Card -->
+        <!-- Dynamic Random Encounter -->
+      <div class="encounter-box" id="encounterBox">
+        <div class="encounter-title">
+          <span id="encTitle">秘境奇遇</span>
+          <span style="font-size:11px;color:#c084fc;font-family:var(--font-mono);" id="encTimer">30s</span>
+        </div>
+        <p class="encounter-desc" id="encDesc"></p>
+        <div class="encounter-actions">
+          <button type="button" class="mini-btn" id="encBtnA"></button>
+          <button type="button" class="mini-btn" id="encBtnB"></button>
+        </div>
+      </div>
+          <!-- Chronicle Log Card -->
         <div class="lux-card">
           <div class="section-head">
             <h2 class="section-title">仙途纪事</h2>
@@ -1142,7 +1261,25 @@
         <div class="item-grid" id="perkGrid"></div>
       </div>
 
-      <div class="lux-card">
+      </section>
+      <section class="view-panel" id="view-awards">
+        <div class="lux-card">
+          <div class="section-head"><h2 class="section-title">仙途成就</h2><span id="awardCount"></span></div>
+          <div class="bar-track"><div class="bar-fill" id="awardBar"></div></div>
+          <p class="section-sub" style="margin-top:10px">已点亮的成就会随玉简保存，飞升后依然保留。</p>
+          <div class="item-grid" id="awardGrid"></div>
+        </div>
+      </section>
+      <section class="view-panel" id="view-settings">
+        <div class="lux-card">
+          <div class="section-head"><h2 class="section-title">修行设置</h2></div>
+          <div class="setting"><div><b>琴音</b><div class="section-sub">吐纳、突破与操作音效</div></div><button class="mini-btn" id="soundBtn"></button></div>
+          <label class="setting"><span><b>法阵特效</b><span class="section-sub" style="display:block">静谧模式关闭动态效果</span></span>
+            <select id="quality"><option value="full">华丽</option><option value="lite">轻量</option><option value="off">静谧</option></select>
+          </label>
+          <div class="setting"><div><b>吐纳飘字</b><div class="section-sub">显示每次获得的灵气</div></div><button class="mini-btn" id="floatBtn"></button></div>
+        </div>
+        <div class="lux-card">
         <div class="section-head">
           <div>
             <h2 class="section-title">玉简存档管理</h2>
@@ -1261,6 +1398,10 @@
           shieldBonus: 0, // extra % for next major tribulation
           failPityBonus: 0,
           soundOn: true,
+          floats: true,
+          quality: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'full',
+          bestCombo: 0,
+          awards: {},
           lastSaveMs: Date.now(),
           logs: []
         };
@@ -1343,7 +1484,7 @@
         }
         let mult = getGlobalQiMult();
         if (state.relics.r1) mult *= 2.5;
-        const comboMult = 1 + Math.min(comboCount, 20) * 0.03;
+        const comboMult = 1 + (Date.now()-lastClickMs<900 ? Math.min(comboCount,20)*0.03 : 0);
         const perkEcho = (state.perks.k4 || 0) * 0.02 * getQiPerSec();
         return base * mult * comboMult + perkEcho;
       }
@@ -1480,13 +1621,16 @@
             r: 1 + Math.random() * 2.2,
             vy: -0.15 - Math.random() * 0.35,
             vx: (Math.random() - 0.5) * 0.2,
-            alpha: 0.15 + Math.random() * 0.45,
+            alpha: 0.08 + Math.random() * 0.15,
             color: Math.random() < 0.65 ? '#d4af37' : '#2dd4bf'
           });
         }
       }
 
       function spawnBurst(x, y, color, count) {
+        if(state.quality==='off') return;
+        if(state.quality==='lite') count=Math.ceil(count/3);
+        if(burstDots.length>160) burstDots.splice(0, count);
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
           const spd = 1.4 + Math.random() * 3.2;
@@ -1584,12 +1728,16 @@
         state.logs.forEach(function (item) {
           const div = document.createElement('div');
           div.className = 'log-item ' + item.tone;
-          div.innerHTML = '<span class="log-time">' + item.time + '</span>' + item.text;
+          const stamp = document.createElement('span');
+          stamp.className='log-time';
+          stamp.textContent=item.time;
+          div.append(stamp,document.createTextNode(item.text));
           box.appendChild(div);
         });
       }
 
       function spawnFloatText(x, y, text, isCrit) {
+        if(!state.floats || state.quality==='off') return;
         const el = document.createElement('div');
         el.className = 'float-num' + (isCrit ? ' crit' : '');
         el.textContent = text;
@@ -1600,6 +1748,7 @@
       }
 
       function triggerFlash() {
+        if(state.quality!=='full') return;
         const f = document.getElementById('lightningFlash');
         f.classList.add('active');
         setTimeout(function () { f.classList.remove('active'); }, 120);
@@ -1617,6 +1766,7 @@
           comboCount = 1;
         }
         lastClickMs = now;
+        state.bestCombo=Math.max(state.bestCombo,comboCount);
 
         const isCrit = Boolean(state.relics.r6 && Math.random() < 0.2);
         const gain = getClickPower() * (isCrit ? 5 : 1);
@@ -1624,6 +1774,7 @@
         state.totalQiRun += gain;
 
         sfxMeditate(isCrit);
+        wave(isCrit || comboCount===10);
 
         let x = window.innerWidth / 2;
         let y = window.innerHeight / 2;
@@ -1654,6 +1805,7 @@
           state.shieldBonus = 0;
           state.failPityBonus = 0;
           const nextInfo = getRealmInfo(state.realmIndex);
+          wave(true);
           triggerFlash();
           sfxBreakthrough(true);
           const rect = document.getElementById('meditateBtn').getBoundingClientRect();
@@ -1779,6 +1931,7 @@
             {
               label: '即刻飞升',
               onClick: function () {
+                checkAwards();
                 state.daoMerit += gain;
                 state.ascensions += 1;
                 state.qi = 0;
@@ -1796,6 +1949,7 @@
                 addLog('第 ' + state.ascensions + ' 世轮回圆满，获天道功德 +' + gain + '，重踏仙途！', 'purple');
                 showToast('飞升成功！功德 +' + gain);
                 switchTab('chamber');
+                wave(true);
                 renderAllLists();
                 updateDynamicUI();
                 saveGame(false);
@@ -1817,6 +1971,7 @@
         document.getElementById('encBtnA').textContent = pick.optA.label;
         document.getElementById('encBtnB').textContent = pick.optB.label;
         document.getElementById('encounterBox').classList.add('show');
+        showToast('奇遇降临 · 前往洞府查看');
       }
 
       function resolveEncounter(choice) {
@@ -2009,6 +2164,7 @@
       }
 
       function updateDynamicUI() {
+        checkAwards();
         const info = getRealmInfo(state.realmIndex);
         const qiPerSec = getQiPerSec();
         const stonePerSec = getStonePerSec();
@@ -2037,7 +2193,7 @@
 
         // Combo hint
         const comboEl = document.getElementById('comboHint');
-        if (comboCount >= 3 && Date.now() - lastClickMs < 1100) {
+        if (comboCount >= 3 && Date.now() - lastClickMs < 900) {
           const pct = Math.min(20, comboCount) * 3;
           comboEl.innerHTML = '灵潮共振 <strong>' + comboCount + ' 连击</strong> · 吐纳加成 <strong>+' + pct + '%</strong>';
         } else {
@@ -2099,6 +2255,7 @@
       // 10. Save / Load & Offline Earnings
       // ==========================================
       function saveGame(showNotice) {
+        checkAwards();
         state.lastSaveMs = Date.now();
         try {
           localStorage.setItem(SAVE_KEY, JSON.stringify(state));
@@ -2108,13 +2265,23 @@
         }
       }
 
+      function restoreState(data) {
+        const result = Object.assign(createDefaultState(),data);
+        for (const key of ['techLv','veinLv','pillBought','perks','relics','awards']) {
+          if (!result[key] || typeof result[key]!=='object' || Array.isArray(result[key])) throw Error('bad save');
+        }
+        if (!Array.isArray(result.logs) || result.logs.some(item=>!item || typeof item.text!=='string')) throw Error('bad logs');
+        if (!Number.isInteger(result.realmIndex) || result.realmIndex<0) throw Error('bad realm');
+        return result;
+      }
+
       function loadGame() {
         try {
           const raw = localStorage.getItem(SAVE_KEY);
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed.qi === 'number') {
-            state = Object.assign(createDefaultState(), parsed);
+            state = restoreState(parsed);
             const elapsedSec = Math.min(86400, Math.max(0, Math.floor((Date.now() - (state.lastSaveMs || Date.now())) / 1000)));
             if (elapsedSec >= 30) {
               const rateFactor = state.relics.r4 ? 1.0 : 0.6;
@@ -2133,8 +2300,115 @@
         }
       }
 
+      
+      const byId = id => document.getElementById(id);
+      const sum = levels => Object.values(levels).reduce((n,v) => n + Number(v),0);
+      const awards = [
+        ['qi','气','引气入体','本世积累 100 灵气',100,()=>state.totalQiRun],
+        ['combo','潮','灵潮共振','连续吐纳 20 次',20,()=>state.bestCombo],
+        ['tech','法','初窥门径','功法合计 10 级',10,()=>sum(state.techLv)],
+        ['vein','脉','寻龙点穴','开辟第一条灵脉',1,()=>sum(state.veinLv)],
+        ['pill','药','丹炉初火','炼成一枚丹药',1,()=>sum(state.pillBought)],
+        ['base','基','道基初成','突破至筑基期',4,()=>Math.max(state.realmIndex,state.ascensions?8:0)],
+        ['relic','器','灵宝认主','祭炼一件法宝',1,()=>Object.values(state.relics).filter(Boolean).length],
+        ['gold','丹','金丹大道','突破至金丹期',8,()=>Math.max(state.realmIndex,state.ascensions?8:0)],
+        ['million','海','气海无涯','本世积累百万灵气',1e6,()=>state.totalQiRun],
+        ['soul','婴','破丹成婴','突破至元婴期',12,()=>state.realmIndex],
+        ['rise','仙','羽化登仙','完成一次飞升',1,()=>state.ascensions],
+        ['cycle','道','三世证道','完成三次飞升',3,()=>state.ascensions]
+      ];
+      let awardSignature = '';
+      function checkAwards(silent=false) {
+        const fresh = [];
+        const progress = awards.map(([key,,,,goal,value])=>{
+          const n = Math.floor(value());
+          if (n>=goal && !state.awards[key]) {
+            state.awards[key] = true;
+            fresh.push(key);
+          }
+          return state.awards[key] ? goal : Math.min(n,goal);
+        });
+        if (fresh.length && !silent) {
+          const names = awards.filter(a=>fresh.includes(a[0])).map(a=>a[2]).join('、');
+          addLog('点亮成就「'+names+'」','gold');
+          showToast('成就解锁 · '+names);
+        }
+        if (currentTab!=='awards' || awardSignature===progress.join(',')) return;
+        awardSignature = progress.join(',');
+        const count = awards.filter(a=>state.awards[a[0]]).length;
+        byId('awardCount').textContent = count+' / '+awards.length;
+        byId('awardBar').style.width = count/awards.length*100+'%';
+        byId('awardGrid').innerHTML = awards.map(([key,seal,title,desc,goal],i)=>{
+          const done = state.awards[key];
+          return '<div class="award'+(done?' earned':'')+'"><i>'+seal+'</i><div><b>'+title+'</b><small>'+desc+'</small></div><span>'+
+            (done?'已达成':fmt(progress[i])+'/'+fmt(goal))+'</span></div>';
+        }).join('');
+      }
+
+      function syncOptions() {
+        for (const [id,on] of [['soundBtn',state.soundOn],['floatBtn',state.floats]]) {
+          byId(id).textContent = on?'已开启':'已关闭';
+          byId(id).classList.toggle('off',!on);
+          byId(id).setAttribute('aria-pressed',String(on));
+        }
+        byId('quality').value = state.quality;
+        document.body.classList.toggle('quiet',state.quality==='off');
+        document.body.classList.toggle('lite',state.quality==='lite');
+        burstDots.length=0;
+        waves.length=0;
+        bgCtx.clearRect(0,0,bgW,bgH);
+      }
+      byId('quality').onchange = e => {
+        state.quality=e.target.value;
+        syncOptions();
+        saveGame(false);
+      };
+      byId('floatBtn').onclick = () => {
+        state.floats=!state.floats;
+        syncOptions();
+        saveGame(false);
+      };
+      const waves=[];
+      function wave(big) {
+        if (state.quality!=='full') return;
+        const rect=byId('meditateBtn').getBoundingClientRect();
+        if (!rect.width) return;
+        if (waves.length>=6) waves.shift();
+        waves.push({x:rect.left+rect.width/2,y:rect.top+rect.height/2,r:rect.width/2,big,start:performance.now()});
+      }
+      function drawWaves(now) {
+        bgCtx.save();
+        bgCtx.globalCompositeOperation='lighter';
+        for(let i=waves.length-1;i>=0;i--){
+          const w=waves[i], t=Math.max(0,(now-w.start)/(w.big?1050:560));
+          if(t>=1){ waves.splice(i,1); continue; }
+          bgCtx.strokeStyle=w.big?'#ffcf72':'#64ffdb';
+          bgCtx.globalAlpha=(1-t)*.8;
+          const r=w.r*(.4+(1-(1-t)**3)*(w.big?1.15:.64));
+          bgCtx.lineWidth=2.5*(1-t);
+          bgCtx.beginPath();
+          bgCtx.arc(w.x,w.y,r,0,Math.PI*2);
+          bgCtx.stroke();
+          if(w.big){
+            bgCtx.beginPath();
+            for(let j=0;j<36;j++){
+              const a=j*Math.PI/18+t*.3, dx=Math.sin(a),dy=Math.cos(a);
+              const len=(j%2?15:38)*(1-t);
+              bgCtx.moveTo(w.x+dx*r,w.y+dy*r);
+              bgCtx.lineTo(w.x+dx*(r+len),w.y+dy*(r+len));
+            }
+            bgCtx.stroke();
+          }
+        }
+        bgCtx.restore();
+      }
+
       function switchTab(tab) {
+        if (!byId('view-'+tab)) tab='chamber';
+        window.scrollTo(0,0);
+        if (location.hash!=='#'+tab) history.replaceState(null,'','#'+tab);
         currentTab = tab;
+        checkAwards();
         document.querySelectorAll('.tab-btn').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-tab') === tab);
         });
@@ -2156,9 +2430,9 @@
       document.getElementById('soundBtn').addEventListener('click', function () {
         initAudio();
         state.soundOn = !state.soundOn;
-        const btn = document.getElementById('soundBtn');
-        btn.textContent = state.soundOn ? '琴音:开' : '琴音:关';
-        btn.classList.toggle('off', !state.soundOn);
+        syncOptions();
+        saveGame(false);
+
         if (state.soundOn) playPluck(523.25, 0.06, 0.25);
       });
 
@@ -2218,7 +2492,7 @@
             document.execCommand('copy');
           }
         } catch (e) {}
-        showToast('玉简码已生成并复制');
+        showToast('玉简码已生成，请确认已复制并妥善保存');
       });
 
       document.getElementById('importBtn').addEventListener('click', function () {
@@ -2227,7 +2501,12 @@
         try {
           const decoded = JSON.parse(decodeURIComponent(escape(atob(code))));
           if (!decoded || typeof decoded.qi !== 'number') throw new Error('bad');
-          state = Object.assign(createDefaultState(), decoded);
+          state = restoreState(decoded);
+          comboCount=lastClickMs=0;
+          activeEncounter=null;
+          byId('encounterBox').classList.remove('show');
+          syncOptions();
+          checkAwards(true);
           saveGame(false);
           renderAllLists();
           renderLogs();
@@ -2249,6 +2528,10 @@
               cls: 'btn-danger',
               onClick: function () {
                 state = createDefaultState();
+                comboCount=lastClickMs=0;
+                activeEncounter=null;
+                byId('encounterBox').classList.remove('show');
+                syncOptions();
                 addLog('大道重开，你重回练气初期，再踏太虚仙途。', 'gold');
                 saveGame(false);
                 renderAllLists();
@@ -2263,6 +2546,10 @@
       // ==========================================
       // 12. Main Game Loop & Init
       // ==========================================
+      window.addEventListener('hashchange',()=>switchTab(location.hash.slice(1)));
+      window.addEventListener('pagehide',()=>saveGame(false));
+      document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveGame(false); });
+      let lastUI=0,lastPaint=0;
       let lastTick = performance.now();
       let listRefreshAcc = 0;
       let autoSaveAcc = 0;
@@ -2287,11 +2574,18 @@
           spawnEncounter();
         }
 
-        renderBg();
-        updateDynamicUI();
+        if (state.quality!=='off' && now-lastPaint>=(state.quality==='lite'?33:15)) {
+          lastPaint=now;
+          renderBg();
+          drawWaves(now);
+        }
+        if (now-lastUI>=100) {
+          lastUI=now;
+          updateDynamicUI();
+        }
 
         listRefreshAcc += dt;
-        if (listRefreshAcc >= 0.45) {
+        if (listRefreshAcc >= 0.45 && !document.querySelector('.buy-btn:active')) {
           listRefreshAcc = 0;
           if (currentTab === 'techniques') renderTechAndVeins();
           else if (currentTab === 'alchemy') renderAlchemyAndRelics();
@@ -2319,12 +2613,10 @@
         if (state.logs.length === 0) {
           addLog('踏入太虚仙途。轻触中央「聚灵法阵」吐纳引气，积蓄修为以图突破。', 'gold');
         }
-        const sBtn = document.getElementById('soundBtn');
-        sBtn.textContent = state.soundOn ? '琴音:开' : '琴音:关';
-        sBtn.classList.toggle('off', !state.soundOn);
-
+        syncOptions();
+        checkAwards(true);
         renderLogs();
-        renderAllLists();
+        switchTab(location.hash.slice(1));
         updateDynamicUI();
         lastTick = performance.now();
         requestAnimationFrame(mainLoop);
